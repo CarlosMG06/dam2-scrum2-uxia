@@ -3,23 +3,23 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/mobile_navigation"
-    app:startDestination="@+id/navigation_home">
+    app:startDestination="@+id/navigation_ajustos">
 
     <fragment
-        android:id="@+id/navigation_home"
-        android:name="com.example.uixia.ui.home.HomeFragment"
-        android:label="@string/title_home"
+        android:id="@+id/navigation_ullada"
+        android:name="com.example.uixia.ui.ullada.UlladaFragment"
+        android:label="SHOT"
         tools:layout="@layout/fragment_ullada" />
 
     <fragment
-        android:id="@+id/navigation_dashboard"
-        android:name="com.example.uixia.ui.dashboard.DashboardFragment"
-        android:label="@string/title_dashboard"
+        android:id="@+id/navigation_historial"
+        android:name="com.example.uixia.ui.historial.HistorialFragment"
+        android:label="HISTORY"
         tools:layout="@layout/fragment_historial" />
 
     <fragment
-        android:id="@+id/navigation_notifications"
-        android:name="com.example.uixia.ui.notifications.NotificationsFragment"
-        android:label="@string/title_notifications"
+        android:id="@+id/navigation_ajustos"
+        android:name="com.example.uixia.ui.ajustos.AjustosFragment"
+        android:label="SETTINGS"
         tools:layout="@layout/fragment_ajustos" />
 </navigation>
