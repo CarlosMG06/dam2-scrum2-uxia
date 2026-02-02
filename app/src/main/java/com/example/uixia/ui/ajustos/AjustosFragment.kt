@@ -42,10 +42,16 @@ class AjustosFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
         _binding = FragmentAjustosBinding.inflate(inflater, container, false)
         viewModel = ViewModelProvider(this)[AjustosViewModel::class.java]
 
-        // RecyclerView
-        adapter = BluetoothAdapterRecycler(devices) { deviceItem ->
+        // configuro el RecyclerView
+        adapter = BluetoothAdapterRecycler(devices,
+            onClick = { deviceItem -> connectToDevice(deviceItem) },
+            onDelete = { deviceItem -> deleteDevice(deviceItem) }
+            ///showToast("Has tocado: ${deviceItem.name}")
+        )
+
+        /*adapter = BluetoothAdapterRecycler(devices) { deviceItem ->
             connectToDevice(deviceItem)
-        }
+        }*/
         binding.recyclerView.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerView.adapter = adapter
 
@@ -60,7 +66,7 @@ class AjustosFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
     }
 
     //-----------------------------
-    // PERMISOS MODERNOS
+    // PERMISOS
     //-----------------------------
     private fun requestBluetoothPermissionAndUpdate() {
         val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -115,9 +121,20 @@ class AjustosFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
         }
 
         val list = mutableListOf<BluetoothDeviceItem>()
+        //aqui podemos conectar a cualquier dispositivo (solo es de prueba esto)
         btAdapter.bondedDevices.forEach { device ->
             list.add(BluetoothDeviceItem(device.name ?: "Desconocido", device.address))
+
+
+
         }
+        //aqui configuramos nuestro spe recoerdad eliminar lo de arriba
+        /*btAdapter.bondedDevices.forEach { device ->
+        //     if (device.name?.contains("ESP32") == true) {
+        //         list.add(BluetoothDeviceItem(device.name ?: "ESP32", device.address))
+        //     }
+        // }
+        }*/
 
         viewModel.setDevices(list)
     }
@@ -148,9 +165,9 @@ class AjustosFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
 
         showBLEDialog(device)
     }
-
     private fun showBLEDialog(device: BluetoothDevice) {
         bleDialog = BLEconnDialog(requireContext(), device, this)
+        //agrgarle que si conecta  llame a onConectionSucces
         bleDialog?.apply {
             setCancelable(false)
             setOnCancelListener { onConnectionCancelled()}
@@ -159,31 +176,105 @@ class AjustosFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
     }
 
     //-----------------------------
+    // Funciones MAC
+    //-----------------------------
+
+    //funcion que guarda su dirección MAC usando SharedPreferences
+    private fun saveDeviceMAc(mac: String){
+        val sharedPreferences = requireContext()
+            .getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+
+        sharedPreferences.edit()
+            .putString("DEVICE_MAC", mac)
+            .apply()
+    }
+    //funcion para leer mac
+    private fun getSavedDeviceMac(): String? {
+        val sharedPreferences = requireContext()
+            .getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+
+        return sharedPreferences.getString("DEVICE_MAC", null)
+    }
+    //funcion para comprobar Mac guardada que usaremos para boton de ullada
+    private fun hasSavedDevice(): Boolean {
+        val prefs = requireContext()
+            .getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+
+        return prefs.contains("DEVICE_MAC")
+    }
+    // -----------------------------
+    // ELIMINAR DISPOSITIVO DE LA LISTA
+    // -----------------------------
+    private fun deleteSavedDeviceMac() {
+        val prefs = requireContext().getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+        prefs.edit().remove("DEVICE_MAC").apply()
+        showToast("Dispositivo eliminado")
+    }
+
+    // -------------------------------
+    // ELIMINAR DISPOSITIVO DE LA LISTA
+    // -------------------------------
+    private fun deleteDevice(deviceItem: BluetoothDeviceItem) {
+        // Si la MAC es la guardada como receptor, la borramos
+        if (getSavedDeviceMac() == deviceItem.address) {
+            deleteSavedDeviceMac()
+        }
+
+        // Lo eliminamos de la lista y actualizamos RecyclerView
+        devices.remove(deviceItem)
+        adapter.updateList(devices)
+        viewModel.setDevices(devices) // mantener ViewModel sincronizado
+    }
+    //-----------------------------
     // CALLBACKS BLEconnDialog
     //-----------------------------
     override fun onConnectionSuccess(gatt: BluetoothGatt) {
         activity?.runOnUiThread {
             showToast("Conectado con éxito!")
+            saveDeviceMAc(gatt.device.address)
+            bleDialog?.dismiss()
+            bleDialog = null
+
+            // configurado para espe32
+            /*activity?.runOnUiThread {
+        showToast("Conectado con éxito!")
+        saveDeviceMac(gatt.device.address)
+        bleDialog?.dismiss()
+        bleDialog = null*/
         }
     }
 
     override fun onConnectionFailed(error: String) {
         activity?.runOnUiThread {
             showToast("Error de conexión: $error")
+            bleDialog?.dismiss()
+            bleDialog = null
         }
     }
 
     override fun onConnectionCancelled() {
         activity?.runOnUiThread {
             showToast("Conexión cancelada")
+            bleDialog?.dismiss()
+            bleDialog = null
         }
     }
 
     override fun onReceivedImage(file: File) {
         activity?.runOnUiThread {
-            showToast("Imagen recibida: ${file.name}")
+            try {
+                // Guardar la imagen en filesDir como "ultima_imagen.jpg"
+                val savedFile = File(requireContext().filesDir, "ultima_imagen.jpg")
+                file.copyTo(savedFile, overwrite = true)
+                showToast("Imagen recibida y guardada: ${file.name}")
+            } catch (e: Exception) {
+                showToast("Error al guardar imagen: ${e.message}")
+            }
+            bleDialog?.dismiss()
+            bleDialog = null
         }
     }
+
 
     //-----------------------------
     // LIMPIEZA

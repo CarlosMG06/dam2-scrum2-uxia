@@ -1,10 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-<color name="purple_200">#FFBB86FC</color>
-<color name="purple_500">#FF6200EE</color>
-<color name="purple_700">#FF3700B3</color>
-<color name="teal_200">#FF03DAC5</color>
-<color name="teal_700">#FF018786</color>
-<color name="black">#FF000000</color>
-<color name="white">#FFFFFFFF</color>
+    <color name="colorFondo">#12121F</color>       <!-- fondo -->
+    <!-- Botones activos -->
+    <color name="colorBoton">#00FFA3</color>      <!-- Verde neón, vibrante y tecnológico -->
+
+    <!-- Texto principal -->
+    <color name="colorTexto">#E0E0FF</color>      <!-- Blanco ligeramente azulado para menor contraste duro -->
+
+    <!-- Botones deshabilitados -->
+    <color name="colorBotonDeshabilitado">#3A3A4F</color> <!-- Gris oscuro con toque azul, coherente con fondo -->
+
+    <!-- Mensajes de error -->
+    <color name="colorError">#FF3D71</color>       <!-- Rojo rosado moderno, más “tech” que el clásico rojo -->
+
+    <!-- Mensaje de conexión / alerta positiva -->
+    <color name="colorConectando">#1E90FF</color>  <!-- Azul eléctrico para notificaciones de estado -->
+
+    <!-- Marco de imagen / contenedor -->
+    <color name="colorMarcoImagen">#2A2A40</color> <!-- Gris azulado, armoniza con el fondo -->
+
 </resources>

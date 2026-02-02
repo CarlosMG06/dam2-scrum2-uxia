@@ -9,7 +9,12 @@
         android:id="@+id/navigation_ullada"
         android:name="com.example.uixia.ui.ullada.UlladaFragment"
         android:label="SHOT"
-        tools:layout="@layout/fragment_ullada" />
+        tools:layout="@layout/fragment_ullada">
+
+    <action
+        android:id="@+id/action_ulladaFragment_to_ajustosFragment"
+        app:destination="@id/navigation_ajustos" />
+    </fragment>
 
     <fragment
         android:id="@+id/navigation_historial"

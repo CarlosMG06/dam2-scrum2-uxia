@@ -194,6 +194,9 @@ class BLEconnDialog(
                         handler.postDelayed({
                             gatt.discoverServices()
                         }, 500)
+
+                        // Avisar al fragment que la conexió és exitosa
+                        connectionCallback.onConnectionSuccess(gatt)
                     }
 
                     BluetoothProfile.STATE_DISCONNECTED -> {
