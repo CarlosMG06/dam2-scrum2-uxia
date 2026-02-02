@@ -1,22 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorFondo">#12121F</color>       <!-- fondo -->
-    <!-- Botones activos -->
-    <color name="colorBoton">#00FFA3</color>      <!-- Verde neón, vibrante y tecnológico -->
 
-    <!-- Texto principal -->
-    <color name="colorTexto">#E0E0FF</color>      <!-- Blanco ligeramente azulado para menor contraste duro -->
+    <!-- Fondo principal de la app -->
+    <color name="colorFondo">#F2F2F7</color> <!-- gris muy claro -->
 
-    <!-- Botones deshabilitados -->
-    <color name="colorBotonDeshabilitado">#3A3A4F</color> <!-- Gris oscuro con toque azul, coherente con fondo -->
+    <!-- Superficies / tarjetas / dialogs -->
+    <color name="colorSuperficie">#FFFFFF</color>
 
-    <!-- Mensajes de error -->
-    <color name="colorError">#FF3D71</color>       <!-- Rojo rosado moderno, más “tech” que el clásico rojo -->
+    <!-- Textos -->
+    <color name="colorTexto">#000000</color> <!-- texto principal -->
+    <color name="colorTextoSecundario">#3C3C4399</color> <!-- texto secundario -->
 
-    <!-- Mensaje de conexión / alerta positiva -->
-    <color name="colorConectando">#1E90FF</color>  <!-- Azul eléctrico para notificaciones de estado -->
+    <!-- Botones y acentos -->
+    <color name="colorBoton">#72A9E6</color>
+    <color name="colorBotonDeshabilitado">#BDBDBD</color>
 
-    <!-- Marco de imagen / contenedor -->
-    <color name="colorMarcoImagen">#2A2A40</color> <!-- Gris azulado, armoniza con el fondo -->
+    <!-- Estados -->
+    <color name="colorError">#F44336</color>
+    <color name="colorConectando">#007AFF</color> <!-- usar mismo azul de acento -->
 
+    <!-- Bordes / líneas divisorias -->
+    <color name="colorMarcoImagen">#C6C6C8</color>
+    <color name= "colorBarrasSuperiores">#636375</color>
+
+    <color name= "colorBarrasSuperiores2">#A8A8B3</color>
+
+    <color name="purple_200">#BB86FC</color>
+    <color name="purple_500">#6200EE</color>
+    <color name="purple_700">#3700B3</color>
+    <color name="teal_200">#03DAC5</color>
+    <color name="teal_700">#018786</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
 </resources>

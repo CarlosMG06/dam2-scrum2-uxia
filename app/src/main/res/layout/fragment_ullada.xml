@@ -14,10 +14,10 @@
         android:id="@+id/text_ullada"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="Ullada"
+        android:text=""
         android:textAlignment="center"
         android:textSize="20sp"
-        android:textColor="@color/colorTexto"
+        android:textColor="@color/black"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -59,7 +59,7 @@
             android:enabled="false"
             android:text="Receptor"
             android:backgroundTint="@color/colorBotonDeshabilitado"
-            android:textColor="@color/colorTexto"/>
+            android:textColor="@color/black"/>
 
         <Button
             android:id="@+id/button_ajustos"
@@ -68,7 +68,7 @@
             android:text="Settings"
             android:layout_marginTop="8dp"
             android:backgroundTint="@color/colorBoton"
-            android:textColor="@color/colorTexto"/>
+            android:textColor="@color/black"/>
     </LinearLayout>
 
 

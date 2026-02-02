@@ -5,13 +5,15 @@ import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothGatt
+import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.content.ContextCompat
-import androidx.core.app.ActivityCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -28,257 +30,137 @@ class AjustosFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
 
     private lateinit var viewModel: AjustosViewModel
     private lateinit var adapter: BluetoothAdapterRecycler
-    private val devices = mutableListOf<BluetoothDeviceItem>()
-
     private var bleDialog: BLEconnDialog? = null
 
     private val REQUEST_CODE_BLUETOOTH = 100
 
     override fun onCreateView(
-        inflater: LayoutInflater,
-        container: android.view.ViewGroup?,
-        savedInstanceState: Bundle?
-    ): android.view.View {
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
+    ): View {
         _binding = FragmentAjustosBinding.inflate(inflater, container, false)
         viewModel = ViewModelProvider(this)[AjustosViewModel::class.java]
 
-        // configuro el RecyclerView
-        adapter = BluetoothAdapterRecycler(devices,
-            onClick = { deviceItem -> connectToDevice(deviceItem) },
-            onDelete = { deviceItem -> deleteDevice(deviceItem) }
-            ///showToast("Has tocado: ${deviceItem.name}")
-        )
+        setupRecyclerView()
 
-        /*adapter = BluetoothAdapterRecycler(devices) { deviceItem ->
-            connectToDevice(deviceItem)
-        }*/
-        binding.recyclerView.layoutManager = LinearLayoutManager(requireContext())
-        binding.recyclerView.adapter = adapter
-
-        viewModel.devices.observe(viewLifecycleOwner) {
-            adapter.updateList(it)
+        // Observamos el ViewModel: cuando cambien los datos, el adapter se actualiza solo
+        viewModel.devices.observe(viewLifecycleOwner) { lista ->
+            adapter.updateList(lista)
         }
 
-        // Solicitar permisos y cargar dispositivos
-        requestBluetoothPermissionAndUpdate()
+        // Iniciar flujo de permisos y carga
+        checkPermissionsAndLoad()
 
         return binding.root
     }
 
-    //-----------------------------
-    // PERMISOS
-    //-----------------------------
-    private fun requestBluetoothPermissionAndUpdate() {
+    private fun setupRecyclerView() {
+        adapter = BluetoothAdapterRecycler(mutableListOf(),
+            onClick = { deviceItem -> connectToDevice(deviceItem) },
+            onDelete = { deviceItem -> deleteDevice(deviceItem) }
+        )
+        binding.recyclerView.layoutManager = LinearLayoutManager(requireContext())
+        binding.recyclerView.adapter = adapter
+    }
+
+    // --- GESTIÓN DE PERMISOS ---
+    private fun checkPermissionsAndLoad() {
         val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             Manifest.permission.BLUETOOTH_CONNECT
         } else {
-            Manifest.permission.ACCESS_FINE_LOCATION
+            Manifest.permission.BLUETOOTH
         }
 
-        if (ContextCompat.checkSelfPermission(requireContext(), permission) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            ActivityCompat.requestPermissions(
-                requireActivity(),
-                arrayOf(permission),
-                REQUEST_CODE_BLUETOOTH
-            )
+        if (ContextCompat.checkSelfPermission(requireContext(), permission) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(permission), REQUEST_CODE_BLUETOOTH)
         } else {
-            // Permiso concedido, cargar dispositivos
-            loadBluetoothDevices()
+            updatePairedDevices()
         }
     }
 
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
-        if (requestCode == REQUEST_CODE_BLUETOOTH) {
-            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                loadBluetoothDevices()
-            } else {
-                showToast("Permiso necesario para acceder a Bluetooth")
-            }
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_CODE_BLUETOOTH && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            updatePairedDevices()
         } else {
-            super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+            showToast("Permiso necesario para usar Bluetooth")
         }
     }
 
-    //-----------------------------
-    // CARGA DE DISPOSITIVOS
-    //-----------------------------
+    // --- LÓGICA DE DATOS ---
     @SuppressLint("MissingPermission")
-    private fun loadBluetoothDevices() {
-        val btAdapter = BluetoothAdapter.getDefaultAdapter()
-        if (btAdapter == null) {
-            showToast("Bluetooth no disponible")
-            return
-        }
+    private fun updatePairedDevices() {
+        val btAdapter = BluetoothAdapter.getDefaultAdapter() ?: return
         if (!btAdapter.isEnabled) {
-            showToast("Bluetooth apagado")
+            showToast("Por favor, activa el Bluetooth")
             return
         }
 
-        val list = mutableListOf<BluetoothDeviceItem>()
-        //aqui podemos conectar a cualquier dispositivo (solo es de prueba esto)
-        btAdapter.bondedDevices.forEach { device ->
-            list.add(BluetoothDeviceItem(device.name ?: "Desconocido", device.address))
-
-
-
+        val list = btAdapter.bondedDevices.map {
+            BluetoothDeviceItem(it.name ?: "Desconocido", it.address)
         }
-        //aqui configuramos nuestro spe recoerdad eliminar lo de arriba
-        /*btAdapter.bondedDevices.forEach { device ->
-        //     if (device.name?.contains("ESP32") == true) {
-        //         list.add(BluetoothDeviceItem(device.name ?: "ESP32", device.address))
-        //     }
-        // }
-        }*/
-
         viewModel.setDevices(list)
     }
 
-    private fun showToast(message: String) {
-        if (isAdded) {
-            Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    //-----------------------------
-    // CONEXIÓN BLE
-    //-----------------------------
-    @SuppressLint("MissingPermission")
     private fun connectToDevice(deviceItem: BluetoothDeviceItem) {
         val btAdapter = BluetoothAdapter.getDefaultAdapter()
-        if (btAdapter == null || !btAdapter.isEnabled) {
-            showToast("Bluetooth no disponible o apagado")
-            return
-        }
+        val device = btAdapter.getRemoteDevice(deviceItem.address)
 
-        val device: BluetoothDevice = try {
-            btAdapter.getRemoteDevice(deviceItem.address)
-        } catch (e: IllegalArgumentException) {
-            showToast("Dirección inválida")
-            return
-        }
-
-        showBLEDialog(device)
-    }
-    private fun showBLEDialog(device: BluetoothDevice) {
+        // Lanzar el Dialog de conexión
         bleDialog = BLEconnDialog(requireContext(), device, this)
-        //agrgarle que si conecta  llame a onConectionSucces
-        bleDialog?.apply {
-            setCancelable(false)
-            setOnCancelListener { onConnectionCancelled()}
-            show()
-        }
+        bleDialog?.show()
     }
 
-    //-----------------------------
-    // Funciones MAC
-    //-----------------------------
-
-    //funcion que guarda su dirección MAC usando SharedPreferences
-    private fun saveDeviceMAc(mac: String){
-        val sharedPreferences = requireContext()
-            .getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
-
-        sharedPreferences.edit()
+    // --- PERSISTENCIA (SHAREDPREFS) ---
+    private fun saveDeviceMac(mac: String) {
+        requireContext().getSharedPreferences("settings", Context.MODE_PRIVATE)
+            .edit()
             .putString("DEVICE_MAC", mac)
             .apply()
     }
-    //funcion para leer mac
-    private fun getSavedDeviceMac(): String? {
-        val sharedPreferences = requireContext()
-            .getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
 
-        return sharedPreferences.getString("DEVICE_MAC", null)
-    }
-    //funcion para comprobar Mac guardada que usaremos para boton de ullada
-    private fun hasSavedDevice(): Boolean {
-        val prefs = requireContext()
-            .getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
-
-        return prefs.contains("DEVICE_MAC")
-    }
-    // -----------------------------
-    // ELIMINAR DISPOSITIVO DE LA LISTA
-    // -----------------------------
-    private fun deleteSavedDeviceMac() {
-        val prefs = requireContext().getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
-        prefs.edit().remove("DEVICE_MAC").apply()
-        showToast("Dispositivo eliminado")
-    }
-
-    // -------------------------------
-    // ELIMINAR DISPOSITIVO DE LA LISTA
-    // -------------------------------
     private fun deleteDevice(deviceItem: BluetoothDeviceItem) {
-        // Si la MAC es la guardada como receptor, la borramos
-        if (getSavedDeviceMac() == deviceItem.address) {
-            deleteSavedDeviceMac()
+        // 1. Si es la MAC guardada, la borramos de la memoria
+        val prefs = requireContext().getSharedPreferences("settings", Context.MODE_PRIVATE)
+        if (prefs.getString("DEVICE_MAC", "") == deviceItem.address) {
+            prefs.edit().remove("DEVICE_MAC").apply()
         }
 
-        // Lo eliminamos de la lista y actualizamos RecyclerView
-        devices.remove(deviceItem)
-        adapter.updateList(devices)
-        viewModel.setDevices(devices) // mantener ViewModel sincronizado
+        // 2. Actualizamos el ViewModel para que la lista visual cambie
+        val currentList = viewModel.devices.value?.toMutableList() ?: mutableListOf()
+        currentList.removeAll { it.address == deviceItem.address }
+        viewModel.setDevices(currentList)
+
+        showToast("Dispositivo desvinculado")
     }
-    //-----------------------------
-    // CALLBACKS BLEconnDialog
-    //-----------------------------
+
+    // --- CALLBACKS DEL DIALOG ---
     override fun onConnectionSuccess(gatt: BluetoothGatt) {
         activity?.runOnUiThread {
-            showToast("Conectado con éxito!")
-            saveDeviceMAc(gatt.device.address)
+            saveDeviceMac(gatt.device.address)
+            showToast("¡Conectado y MAC guardada!")
             bleDialog?.dismiss()
-            bleDialog = null
-
-            // configurado para espe32
-            /*activity?.runOnUiThread {
-        showToast("Conectado con éxito!")
-        saveDeviceMac(gatt.device.address)
-        bleDialog?.dismiss()
-        bleDialog = null*/
         }
     }
 
     override fun onConnectionFailed(error: String) {
         activity?.runOnUiThread {
-            showToast("Error de conexión: $error")
+            showToast("Fallo: $error")
             bleDialog?.dismiss()
-            bleDialog = null
         }
     }
 
     override fun onConnectionCancelled() {
-        activity?.runOnUiThread {
-            showToast("Conexión cancelada")
-            bleDialog?.dismiss()
-            bleDialog = null
-        }
+        activity?.runOnUiThread { showToast("Conexión cancelada") }
     }
 
     override fun onReceivedImage(file: File) {
-        activity?.runOnUiThread {
-            try {
-                // Guardar la imagen en filesDir como "ultima_imagen.jpg"
-                val savedFile = File(requireContext().filesDir, "ultima_imagen.jpg")
-                file.copyTo(savedFile, overwrite = true)
-                showToast("Imagen recibida y guardada: ${file.name}")
-            } catch (e: Exception) {
-                showToast("Error al guardar imagen: ${e.message}")
-            }
-            bleDialog?.dismiss()
-            bleDialog = null
-        }
+        activity?.runOnUiThread { showToast("Imagen recibida: ${file.name}") }
     }
 
+    private fun showToast(message: String) {
+        if (isAdded) Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+    }
 
-    //-----------------------------
-    // LIMPIEZA
-    //-----------------------------
     override fun onDestroyView() {
         super.onDestroyView()
         bleDialog?.dismiss()
