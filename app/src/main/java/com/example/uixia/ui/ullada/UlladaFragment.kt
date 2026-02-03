@@ -2,6 +2,7 @@ package com.example.uixia.ui.ullada
 
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothGatt
 import android.content.Context
 import android.os.Bundle
@@ -28,7 +29,7 @@ class UlladaFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
     ): View {
         _binding = FragmentUlladaBinding.inflate(inflater, container, false)
 
-        // 1. Cargar imagen previa al entrar
+        // 1. Cargar imagen
         loadPersistedImage()
 
         // Botón a Ajustos
@@ -38,7 +39,9 @@ class UlladaFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
 
         // Botón Receptor
         binding.buttonReceptor.setOnClickListener {
+
             startConnection()
+            Toast.makeText(requireContext(), "Esperando foto del ESP32...", Toast.LENGTH_SHORT).show()
         }
 
         return binding.root
@@ -49,16 +52,11 @@ class UlladaFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
         checkMacAndButtonState()
     }
     private fun checkMacAndButtonState() {
-        val savedMac = requireContext().getSharedPreferences("settings", Context.MODE_PRIVATE)
+        val savedMac = requireContext()
+            .getSharedPreferences("settings", Context.MODE_PRIVATE)
             .getString("DEVICE_MAC", null)
 
-        if (savedMac.isNullOrEmpty()) {
-            binding.buttonReceptor.isEnabled = false
-            // Opcional: podrías cambiar el texto para guiar al usuario
-            // binding.buttonReceptor.text = "Configura Bluetooth en Ajustes"
-        } else {
-            binding.buttonReceptor.isEnabled = true
-        }
+        binding.buttonReceptor.isEnabled = !savedMac.isNullOrEmpty()
     }
 
     private fun loadPersistedImage() {
@@ -71,33 +69,38 @@ class UlladaFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
 
     @SuppressLint("MissingPermission")
     private fun startConnection() {
-        val savedMac = requireContext().getSharedPreferences("settings", Context.MODE_PRIVATE)
-            .getString("DEVICE_MAC", null)
+        val prefs = requireContext().getSharedPreferences("settings", Context.MODE_PRIVATE)
+        val savedMac = prefs.getString("DEVICE_MAC", null)
+        val btAdapter = BluetoothAdapter.getDefaultAdapter()
 
-        if (savedMac != null) {
-            val device = BluetoothAdapter.getDefaultAdapter().getRemoteDevice(savedMac)
-            binding.buttonReceptor.isEnabled = false // Bloquear para evitar doble click
-
-            bleDialog = BLEconnDialog(requireContext(), device, this).apply {
-                setCancelable(false)
-                show()
-            }
+        if (savedMac.isNullOrEmpty() || btAdapter == null) {
+            Toast.makeText(requireContext(), "Bluetooth no disponible", Toast.LENGTH_SHORT).show()
+            return
         }
+
+        val device = btAdapter.getRemoteDevice(savedMac)
+        binding.buttonReceptor.isEnabled = false
+        showBLEDialog(device)
     }
+
 
     // --- CALLBACKS DEL DIÁLOGO ---
     override fun onReceivedImage(file: File) {
         activity?.runOnUiThread {
             try {
-                // Guardar en memoria interna permanentemente
-                val permanentFile = File(requireContext().filesDir, "ultima_imagen.jpg")
-                file.copyTo(permanentFile, overwrite = true)
+                // Copiar a archivo permanente (el que siempre cargamos)
+                val finalFile = File(requireContext().filesDir, "ultima_imagen.jpg")
 
-                // Actualizar UI
+                file.copyTo(finalFile, overwrite = true)
+
+                // Refrescar ImageView
                 binding.imageReceptor.setImageURI(null)
-                binding.imageReceptor.setImageURI(permanentFile.toUri())
+                binding.imageReceptor.setImageURI(finalFile.toUri())
 
-                Toast.makeText(requireContext(), "¡Imagen de ESP32 recibida!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(),
+                    "📸 Imagen recibida",
+                    Toast.LENGTH_SHORT).show()
+
             } catch (e: Exception) {
                 e.printStackTrace()
             } finally {
@@ -106,6 +109,13 @@ class UlladaFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
         }
     }
 
+    private fun showBLEDialog(device: BluetoothDevice) {
+        bleDialog = BLEconnDialog(requireContext(), device, this).apply {
+            setCancelable(false)
+            setOnCancelListener { onConnectionCancelled() }
+            show()
+        }
+    }
     override fun onConnectionSuccess(gatt: BluetoothGatt) {
         activity?.runOnUiThread { Toast.makeText(requireContext(), "Conectado", Toast.LENGTH_SHORT).show() }
     }

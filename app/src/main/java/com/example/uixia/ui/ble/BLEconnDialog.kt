@@ -194,9 +194,6 @@ class BLEconnDialog(
                         handler.postDelayed({
                             gatt.discoverServices()
                         }, 500)
-
-                        // Avisar al fragment que la conexió és exitosa
-                        connectionCallback.onConnectionSuccess(gatt)
                     }
 
                     BluetoothProfile.STATE_DISCONNECTED -> {
@@ -281,8 +278,7 @@ class BLEconnDialog(
         }
 
         override fun onCharacteristicChanged(gatt: BluetoothGatt,
-                                             characteristic: BluetoothGattCharacteristic
-        ) {
+                                             characteristic: BluetoothGattCharacteristic) {
             super.onCharacteristicChanged(gatt, characteristic)
 
             if (characteristic.uuid == CHARACTERISTIC_UUID) {
@@ -448,7 +444,7 @@ class BLEconnDialog(
             Log.v("FOTO",dataStr)
             // Guardar foto
             try {
-                val decodedData = Base64.decode(dataStr, Base64.DEFAULT)
+                val decodedData = Base64.decode(dataStr,Base64.DEFAULT)
                 savePhoto(decodedData)
                 // Notificació
                 //Toast.makeText(this, "Foto rebuda: $finalSize bytes",
