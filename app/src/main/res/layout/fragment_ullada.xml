@@ -42,8 +42,8 @@
 
     <LinearLayout
         android:id="@+id/button_layout"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="200dp"
+        android:layout_height="200dp"
         android:orientation="vertical"
         android:gravity="center"
         app:layout_constraintTop_toBottomOf="@id/image_receptor"
@@ -52,23 +52,32 @@
         android:layout_marginTop="16dp"
         android:layout_marginEnd="16dp">
 
+
+
         <Button
             android:id="@+id/button_receptor"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:enabled="false"
             android:text="Receptor"
-            android:backgroundTint="@color/colorBotonDeshabilitado"
-            android:textColor="@color/black"/>
+            android:backgroundTint="@color/button_receptor_color"
+            android:textColor="@color/colorTexto"/>
+        <Button
+            android:id="@+id/button_enviar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Enviar"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="@color/colorBoton"
+            android:textColor="@color/colorTexto"/>
 
         <Button
             android:id="@+id/button_ajustos"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Settings"
             android:layout_marginTop="8dp"
             android:backgroundTint="@color/colorBoton"
-            android:textColor="@color/black"/>
+            android:textColor="@color/colorTexto"/>
     </LinearLayout>
 
 
