@@ -17,21 +17,20 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.uixia.ble.BLEConnector
 import com.example.uixia.databinding.FragmentAjustosBinding
 import com.example.uixia.ui.ajustos.adapters.BluetoothAdapterRecycler
 import com.example.uixia.ui.classes.BluetoothDeviceItem
 import com.example.uixia.ui.ble.BLEconnDialog
 import java.io.File
 
-class AjustosFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
+class AjustosFragment : Fragment(){
 
     private var _binding: FragmentAjustosBinding? = null
     private val binding get() = _binding!!
 
     private lateinit var viewModel: AjustosViewModel
     private lateinit var adapter: BluetoothAdapterRecycler
-    private var bleDialog: BLEconnDialog? = null
-
     private val REQUEST_CODE_BLUETOOTH = 100
 
     override fun onCreateView(
@@ -91,12 +90,12 @@ class AjustosFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
     private fun updatePairedDevices() {
         val btAdapter = BluetoothAdapter.getDefaultAdapter() ?: return
         if (!btAdapter.isEnabled) {
-            showToast("Por favor, activa el Bluetooth")
+            showToast("Si us plau, activa el Bluetooth")
             return
         }
 
         val list = btAdapter.bondedDevices.map {
-            BluetoothDeviceItem(it.name ?: "Desconocido", it.address)
+            BluetoothDeviceItem(it.name ?: "Desconegut", it.address)
         }
         viewModel.setDevices(list)
     }
@@ -104,10 +103,19 @@ class AjustosFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
     private fun connectToDevice(deviceItem: BluetoothDeviceItem) {
         val btAdapter = BluetoothAdapter.getDefaultAdapter()
         val device = btAdapter.getRemoteDevice(deviceItem.address)
+        val connector =
+            BLEConnector(requireContext(), device, object : BLEConnector.BLEConnectionCallback {
+                override fun onConnected() {
+                    saveDeviceMac(device.address)
+                    showToast("Conectat a ${deviceItem.name}")
+                }
 
-        // Lanzar el Dialog de conexión
-        bleDialog = BLEconnDialog(requireContext(), device, this)
-        bleDialog?.show()
+                override fun onConnectionFailed(error: String) {
+                    showToast("❌ Error: $error")
+                }
+            })
+        connector.connect()
+
     }
 
     // --- PERSISTENCIA (SHAREDPREFS) ---
@@ -130,32 +138,10 @@ class AjustosFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
         currentList.removeAll { it.address == deviceItem.address }
         viewModel.setDevices(currentList)
 
-        showToast("Dispositivo desvinculado")
+        showToast("Dispositiu desvinculat")
     }
 
-    // --- CALLBACKS DEL DIALOG ---
-    override fun onConnectionSuccess(gatt: BluetoothGatt) {
-        activity?.runOnUiThread {
-            saveDeviceMac(gatt.device.address)
-            showToast("¡Conectado y MAC guardada!")
-            bleDialog?.dismiss()
-        }
-    }
 
-    override fun onConnectionFailed(error: String) {
-        activity?.runOnUiThread {
-            showToast("Fallo: $error")
-            bleDialog?.dismiss()
-        }
-    }
-
-    override fun onConnectionCancelled() {
-        activity?.runOnUiThread { showToast("Conexión cancelada") }
-    }
-
-    override fun onReceivedImage(file: File) {
-        activity?.runOnUiThread { showToast("Imagen recibida: ${file.name}") }
-    }
 
     private fun showToast(message: String) {
         if (isAdded) Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
@@ -163,7 +149,6 @@ class AjustosFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        bleDialog?.dismiss()
         _binding = null
     }
 }

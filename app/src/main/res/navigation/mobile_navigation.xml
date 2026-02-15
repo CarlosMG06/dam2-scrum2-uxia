@@ -8,7 +8,7 @@
     <fragment
         android:id="@+id/navigation_ullada"
         android:name="com.example.uixia.ui.ullada.UlladaFragment"
-        android:label="SHOT"
+        android:label="ULLADA"
         tools:layout="@layout/fragment_ullada">
 
     <action
@@ -19,12 +19,12 @@
     <fragment
         android:id="@+id/navigation_historial"
         android:name="com.example.uixia.ui.historial.HistorialFragment"
-        android:label="HISTORY"
+        android:label="HISTORIAL"
         tools:layout="@layout/fragment_historial" />
 
     <fragment
         android:id="@+id/navigation_ajustos"
         android:name="com.example.uixia.ui.ajustos.AjustosFragment"
-        android:label="SETTINGS"
+        android:label="AJUSTOS"
         tools:layout="@layout/fragment_ajustos" />
 </navigation>
