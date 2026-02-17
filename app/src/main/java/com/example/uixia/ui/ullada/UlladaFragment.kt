@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
 import android.speech.tts.TextToSpeech
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -24,6 +25,7 @@ import com.example.uixia.ui.ble.BLEconnDialog
 import java.io.File
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
+import okhttp3.OkHttpClient
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.asRequestBody
 import retrofit2.Call
@@ -31,10 +33,15 @@ import retrofit2.Callback
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
 import java.util.Locale
+import java.util.concurrent.TimeUnit
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.*
+
 
 class UlladaFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
 
@@ -43,7 +50,7 @@ class UlladaFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
     private var bleDialog: BLEconnDialog? = null
     private var tts: TextToSpeech? = null
 
-    private val BASE_URL = "http://192.168.1.148:3000/" //recordar sustituir la ip real del server
+    private val BASE_URL = "http://ieticloudpro.ieti.cat:3000/"  //"http://192.168.1.148:3000/" //recordar sustituir la ip real del server
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
     ): View {
@@ -52,7 +59,7 @@ class UlladaFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
         // 1. Cargar imagen
         loadPersistedImage()
 
-        // 2. Inicialitzar TTS català
+        // 2. Inicializar TTS català
         initTTSCatalan()
 
         // Botón a Ajustos
@@ -66,6 +73,10 @@ class UlladaFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
             startConnection()
             //Toast.makeText(requireContext(), "Esperando foto del ESP32...", Toast.LENGTH_SHORT).show()
         }
+        /*binding.buttonTestServer.setOnClickListener {
+            testServerConnection()
+        }*/
+
 
         return binding.root
     }
@@ -81,6 +92,33 @@ class UlladaFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
         // Si hay MAC guardada, habilitamos el botón
         binding.buttonReceptor.isEnabled = !savedMac.isNullOrEmpty()
     }
+    private fun testServerConnection() {
+        val retrofit = Retrofit.Builder()
+            .baseUrl(BASE_URL)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+
+        val service = retrofit.create(ApiService::class.java)
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                val response = service.testConnection().execute()
+                withContext(Dispatchers.Main) {
+                    if (response.isSuccessful) {
+                        Toast.makeText(requireContext(), "Servidor OK", Toast.LENGTH_SHORT).show()
+                    } else {
+                        Log.e("TestServer", "Servidor respondió con error: ${response.code()} ${response.message()}")
+                        Toast.makeText(requireContext(), "Servidor respondió con error", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    Log.e("TestServer", "Error conectando al servidor", e)
+                    Toast.makeText(requireContext(), "No se puede conectar: ${e.message}", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
 
     private fun loadPersistedImage() {
         val picturesDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
@@ -158,7 +196,7 @@ class UlladaFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
                         promptInstallCatalanTTS()
                     }
                     TextToSpeech.LANG_NOT_SUPPORTED -> {
-                        showToast("El català no està suportat en aquest dispositiu")
+                        showToast("")
                     }
                     else -> {
                         // TTS català llest
@@ -194,23 +232,33 @@ class UlladaFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
         val requestFile = file.asRequestBody("image/jpeg".toMediaTypeOrNull()) /// bytes que envio
         val body = MultipartBody.Part.createFormData("photo", file.name, requestFile) // creo formularioa multipart con: name ="photo", file.name, body"que son los bytes de la foto"
 
+        val okHttpClient = OkHttpClient.Builder()
+            .connectTimeout(30, TimeUnit.SECONDS)  // tiempo para conectar al servidor
+            .writeTimeout(180, TimeUnit.SECONDS)   // tiempo para subir imagen grande
+            .readTimeout(180, TimeUnit.SECONDS)    // tiempo para esperar respuesta de procesamiento
+            .build()
+
         val retrofit = Retrofit.Builder()
             .baseUrl(BASE_URL)
             .addConverterFactory(GsonConverterFactory.create())
+            .client(okHttpClient)
             .build()
 
         val service = retrofit.create(ApiService::class.java)
-        // llamo a la api
+        // llamo a la api y con enqueue empiezo la peticion
         service.uploadPhoto(body).enqueue(object : Callback<UploadResponse> {
             override fun onResponse(call: Call<UploadResponse>, response: Response<UploadResponse>) {
                 if (response.isSuccessful) {
                     val result = response.body()
                     if (result != null && result.status == "OK") {
                         Toast.makeText(requireContext(), "Foto enviada amb èxit", Toast.LENGTH_SHORT).show()
+                        // Iniciar polling seguro con request_id
+                        pollResult(result.request_id)
 
                         // Aquí reproducimos TTS con descripción y tags
                         speakDescriptionAndTags(result.description ?: "", result.tags ?: emptyList())
                     } else {
+                        Log.e("UploadToServer", "Resposta inválida del servidor: ${response.body()}")
                         Toast.makeText(requireContext(), "Error: Resposta invàlida del servidor", Toast.LENGTH_SHORT).show()
                     }
                 } else {
@@ -219,23 +267,86 @@ class UlladaFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
             }
 
             override fun onFailure(call: Call<UploadResponse>, t: Throwable) {
-                Toast.makeText(requireContext(), "Error: ${t.message}", Toast.LENGTH_SHORT).show()
+                if (!isAdded) return // protege si fragment ya no está adjunto
+                Toast.makeText(context, "Error: ${t.message}", Toast.LENGTH_SHORT).show()
+                Log.e("UploadToServer", "Error al enviar la foto", t)
+
             }
         })
     }
+    // Polling sencillo cada 5 segundos si ollama tarda mucho
+    private fun pollResult(requestId: Long) {
+        lifecycleScope.launch {
+            val service = Retrofit.Builder()
+                .baseUrl(BASE_URL)
+                .addConverterFactory(GsonConverterFactory.create())
+                .build()
+                .create(ApiService::class.java)
+
+            var completed = false
+            var attempts = 0
+            val maxAttempts = 12 // máximo 1 minuto (12*5s)
+            while (!completed && attempts < maxAttempts && isAdded) {
+                try {
+                    val response = withContext(Dispatchers.IO) {
+                        service.getResult(requestId).execute()
+                    }
+
+                    if (response.isSuccessful) {
+                        val res = response.body()
+                        if (res != null) {
+                            when (res.request_status) {
+                                "completed" -> {
+                                    speakDescriptionAndTags(res.description ?: "", res.tags ?: emptyList())
+                                    completed = true
+                                }
+                                "failed" -> {
+                                    withContext(Dispatchers.Main) {
+                                        if (isAdded) Toast.makeText(context, "Error procesant imatge", Toast.LENGTH_SHORT).show()
+                                    }
+                                    completed = true
+                                }
+                                "pending" -> delay(5000) // reintentar en 5s
+                            }
+                        } else delay(5000)
+                    } else delay(5000)
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    delay(5000)
+                }
+                attempts++
+            }
+            if (!completed && isAdded) {
+                Toast.makeText(context, "Timeout procesando la imagen", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+
 
     // Retrofit interfaces
     interface ApiService {
         @Multipart
-        @POST("/api/uploadPhoto")
+        @POST("api/analitzar-imatge")
         fun uploadPhoto(@Part photo: MultipartBody.Part): Call<UploadResponse>
+        @GET("/")
+        fun testConnection(): Call<Void>
+        @GET("api/analitzar-imatge/{requestId}")
+        fun getResult(@retrofit2.http.Path("requestId") requestId: Long): Call<UploadResult>
     }
-
+    data class UploadResponseAsync(
+        val status: String,
+        val request_id: Long)
+    data class UploadResult(val status: String,
+                            val request_status: String,
+                            val description: String?,
+                            val tags: List<String>?)
     //como recibo del server
     data class UploadResponse(
         val status: String,
+        val request_id: Long,
         val description: String?,
-        val tags: List<String>?
+        val tags: List<String>? = emptyList()
     )
 
 

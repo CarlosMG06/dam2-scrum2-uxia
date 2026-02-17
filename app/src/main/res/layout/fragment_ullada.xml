@@ -61,14 +61,8 @@
             android:text="Receptor"
             android:backgroundTint="@color/button_receptor_color"
             android:textColor="@color/colorTexto"/>
-        <Button
-            android:id="@+id/button_enviar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Enviar"
-            android:layout_marginTop="8dp"
-            android:backgroundTint="@color/colorBoton"
-            android:textColor="@color/colorTexto"/>
+
+
 
         <Button
             android:id="@+id/button_ajustos"
@@ -78,6 +72,15 @@
             android:layout_marginTop="8dp"
             android:backgroundTint="@color/colorBoton"
             android:textColor="@color/colorTexto"/>
+        <Button
+            android:id="@+id/buttonTestServer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Probar servidor"
+            android:layout_marginTop="16dp"
+            android:layout_gravity="center"
+            android:backgroundTint="@color/colorBoton"
+            android:textColor="@color/colorTexto"/>/>
     </LinearLayout>
 
 
