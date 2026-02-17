@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Deshabilitado -->
+    <item android:color="@color/colorBotonDeshabilitado" android:state_enabled="false"/>
+    <!-- Habilitado -->
+    <item android:color="@color/colorBoton" android:state_enabled="true"/>
+</selector>

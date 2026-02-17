@@ -1,19 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<menu xmlns:android="http://schemas.android.com/apk/res/android">
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    android:background="@color/colorBarraInferior" >
 
     <item
         android:id="@+id/navigation_ullada"
         android:icon="@drawable/outline_eyeglasses_2_24"
-        android:title="Shot" />
+        android:title="Ullada" />
 
     <item
         android:id="@+id/navigation_historial"
         android:icon="@drawable/outline_database_24"
-        android:title="History"/>
+        android:title="Historial"/>
 
     <item
         android:id="@+id/navigation_ajustos"
         android:icon="@drawable/outline_settings_24"
-        android:title="Settings" />
+        android:title="Ajustos" />
 
 </menu>

@@ -103,19 +103,29 @@ class BLEconnDialog(
 
         // Configurar botons
         btnConnect.setOnClickListener {
-            if( received ) {
-                connectionCallback.onReceivedImage(receivedFile)
+
+            if (received) {
+
+                // 🔥 1. Guardar en almacenamiento público
+                val finalFile = saveToPublicStorage(receivedFile)
+
+                // 🔥 2. Enviar al Fragment para subir
+                connectionCallback.onReceivedImage(finalFile)
+
                 disconnect()
                 dismiss()
+                return@setOnClickListener
             }
+
             if (!isConnecting) {
                 connectToDevice()
             }
         }
-
         btnCancel.setOnClickListener {
             cancelConnection()
         }
+
+
 
         // Connectar automàticament al mostrar el dialog
         connectToDevice()
@@ -166,7 +176,7 @@ class BLEconnDialog(
     private fun updateUIForReceived() {
         //tvStatus.text = "Desconnectat"
         btnConnect.isEnabled = true
-        btnConnect.text = "Fet!"
+        btnConnect.text = "Enviar"
         //progressBar.isIndeterminate = false
         //progressBar.progress = 0
     }
@@ -278,8 +288,7 @@ class BLEconnDialog(
         }
 
         override fun onCharacteristicChanged(gatt: BluetoothGatt,
-                                             characteristic: BluetoothGattCharacteristic
-        ) {
+                                             characteristic: BluetoothGattCharacteristic) {
             super.onCharacteristicChanged(gatt, characteristic)
 
             if (characteristic.uuid == CHARACTERISTIC_UUID) {
@@ -315,11 +324,17 @@ class BLEconnDialog(
 
     @RequiresPermission(Manifest.permission.BLUETOOTH_CONNECT)
     private fun cancelConnection() {
+        // Borrar temporal si existe
+        if (::receivedFile.isInitialized && receivedFile.exists()) {
+            receivedFile.delete()
+        }
+
         handler.removeCallbacks(connectionTimeoutRunnable)
         disconnect()
         connectionCallback.onConnectionCancelled()
         dismiss()
     }
+
 
     override fun dismiss() {
         handler.removeCallbacks(connectionTimeoutRunnable)
@@ -446,11 +461,20 @@ class BLEconnDialog(
             // Guardar foto
             try {
                 val decodedData = Base64.decode(dataStr, Base64.DEFAULT)
-                savePhoto(decodedData)
-                // Notificació
-                //Toast.makeText(this, "Foto rebuda: $finalSize bytes",
-                //    Toast.LENGTH_LONG).show()
-                Log.v("BT","Foto rebuda: $finalSize bytes")
+
+                // Guardar temporal en cache
+                receivedFile = File.createTempFile("temp_", ".jpg", context.cacheDir)
+
+                FileOutputStream(receivedFile).use {
+                    it.write(decodedData)
+                }
+
+                tvImage.setImageURI(receivedFile.toUri())
+
+                received = true
+                updateUIForReceived()
+
+
             } catch (e : Exception) {
                 Log.v("ERROR","Error en descodificació base64")
                 e.printStackTrace()
@@ -477,7 +501,7 @@ class BLEconnDialog(
             // Guardar al directori de Pictures
             val picturesDir = Environment.getExternalStoragePublicDirectory(
                 Environment.DIRECTORY_PICTURES)
-            val fri3dDir = File(picturesDir, "ESP32_Camera")
+            val fri3dDir = File(picturesDir, "UIXIA")
 
             if (!fri3dDir.exists()) {
                 fri3dDir.mkdirs()
@@ -508,6 +532,26 @@ class BLEconnDialog(
             Log.e("Photo", "Error guardant foto: ${e.message}")
             tvStatus.text = "❌ Error guardant foto"
         }
+    }
+    private fun saveToPublicStorage(tempFile: File): File {
+
+        val timestamp = System.currentTimeMillis()
+        val filename = "ESP32_${timestamp}.jpg"
+
+        val picturesDir = Environment.getExternalStoragePublicDirectory(
+            Environment.DIRECTORY_PICTURES
+        )
+        val uixiaDir = File(picturesDir, "UIXIAaaaa")
+
+        if (!uixiaDir.exists()) {
+            uixiaDir.mkdirs()
+        }
+
+        val finalFile = File(uixiaDir, filename)
+
+        tempFile.copyTo(finalFile, overwrite = true)
+
+        return finalFile
     }
 
 }
