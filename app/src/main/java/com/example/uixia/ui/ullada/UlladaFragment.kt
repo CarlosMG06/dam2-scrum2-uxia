@@ -50,7 +50,7 @@ class UlladaFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
     private var bleDialog: BLEconnDialog? = null
     private var tts: TextToSpeech? = null
 
-    private val BASE_URL = "http://ieticloudpro.ieti.cat:3000/"  //"http://192.168.1.148:3000/" //recordar sustituir la ip real del server
+    private val BASE_URL = "https://uxia2.ieti.site/"  //"http://192.168.1.148:3000/" //recordar sustituir la ip real del server
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
     ): View {
@@ -73,9 +73,9 @@ class UlladaFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
             startConnection()
             //Toast.makeText(requireContext(), "Esperando foto del ESP32...", Toast.LENGTH_SHORT).show()
         }
-        /*binding.buttonTestServer.setOnClickListener {
+        binding.buttonTestServer.setOnClickListener {
             testServerConnection()
-        }*/
+        }
 
 
         return binding.root
@@ -329,7 +329,7 @@ class UlladaFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
         @Multipart
         @POST("api/analitzar-imatge")
         fun uploadPhoto(@Part photo: MultipartBody.Part): Call<UploadResponse>
-        @GET("/")
+        @GET("api/status")
         fun testConnection(): Call<Void>
         @GET("api/analitzar-imatge/{requestId}")
         fun getResult(@retrofit2.http.Path("requestId") requestId: Long): Call<UploadResult>
