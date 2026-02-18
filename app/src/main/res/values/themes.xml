@@ -16,4 +16,17 @@
         <!-- Status bar -->
         <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
     </style>
+
+    <style name="Theme.Uixia.Splash" parent="Theme.SplashScreen">
+        <!-- Fondo de la pantalla de inicio -->
+        <item name="windowSplashScreenBackground">@color/colorFondo</item>
+
+        <!-- Logo centrado-->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/logo_uxia</item>
+
+        <!-- Tema normal de la app después del splash -->
+        <item name="postSplashScreenTheme">@style/Theme.Uixia</item>
+
+
+    </style>
 </resources>

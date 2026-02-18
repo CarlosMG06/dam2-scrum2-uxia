@@ -8,12 +8,25 @@ import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
 import com.example.uixia.databinding.ActivityMainBinding
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+
 
 class MainActivity : AppCompatActivity() {
+
+    private val splashDuration = 3000L // Duración en milisegundos (3 segundos)
+    private var splashStartTime = 0L
 
     private lateinit var binding: ActivityMainBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
+
+        // Mantener el splash mientras esta condición sea verdadera
+        splashScreen.setKeepOnScreenCondition {
+            // Por ejemplo, mantén el splash 3 segundos (3000 ms)
+            // Controla aquí si tu app ya está lista para mostrar UI
+            System.currentTimeMillis() < splashStartTime + 9000
+        }
         super.onCreate(savedInstanceState)
 
         binding = ActivityMainBinding.inflate(layoutInflater)
