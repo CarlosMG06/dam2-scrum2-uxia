@@ -6,7 +6,7 @@ import android.content.SharedPreferences
 class SessionManager(context: Context) {
 
     // Nombre del archivo de preferencias
-    private val PREF_NAME = "Token"
+    private val PREF_NAME = "token"
     private val KEY_API_TOKEN = "api_key"
 
     // Inicializamos las SharedPreferences

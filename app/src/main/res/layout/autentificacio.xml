@@ -3,7 +3,8 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:padding="20dp"
-    android:gravity="center">
+    android:gravity="center"
+    android:background="@color/colorFondo" >
 
     <LinearLayout
         android:id="@+id/layoutRegistre"
@@ -17,7 +18,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Formulari Registre"
+            android:text="Registrat: "
             android:textSize="24sp"
             android:textStyle="bold"
             android:textColor="@color/colorTexto"/>
@@ -28,7 +29,7 @@
             android:layout_height="wrap_content"
             android:hint="Nickname"
             android:textColor="@color/colorTexto"
-            android:textColorHint="@color/colorTextoSecundario"/>
+            android:textColorHint="@color/colorTextoSecundario" />
 
         <EditText
             android:id="@+id/etTelef"
@@ -49,11 +50,11 @@
             android:textColorHint="@color/colorTextoSecundario"/>
 
         <Button android:id="@+id/btnRegistrar"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:backgroundTint="@color/colorBoton"
             android:textColor="@color/colorTexto"
-            android:text="Petició Codi"/>
+            android:text="Enviar"/>
     </LinearLayout>
 
 
@@ -69,7 +70,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Validar Codi"
+            android:text="Introdueix codi 6 digits"
             android:textSize="20sp"/>
 
         <TextView
@@ -81,7 +82,7 @@
             android:id="@+id/etCodigo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Introdueix Codi 6 digits"
+            android:hint="Codi"
             android:maxLength="6"
             android:inputType="number"
             android:gravity="center"

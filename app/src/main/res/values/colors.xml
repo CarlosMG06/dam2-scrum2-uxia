@@ -1,7 +1,7 @@
 <resources>
 
     <!-- Fondo principal de la app -->
-    <color name="colorFondo">#E8EBF0</color> <!-- gris muy claro, más cálido que antes -->
+    <color name="colorFondo">#DED5DCE4</color> <!-- gris muy claro, más cálido que antes -->
 
     <!-- Gradiente de fondo (para drawable) -->
     <color name="colorFondoGradienteInicio">#E8EBF0</color>
@@ -29,6 +29,8 @@
     <!-- Barras -->
     <color name="colorBarrasSuperiores">#213B5E</color> <!-- azul profundo para AppBar -->
     <color name="colorBarraInferior">#213B5E</color> <!-- mismo azul para barra inferior -->
+
+    <color name="colorFondoLogo">#F2363654</color>
 
 
 

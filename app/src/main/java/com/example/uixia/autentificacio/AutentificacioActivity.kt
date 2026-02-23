@@ -2,6 +2,7 @@ package com.example.uixia.autentificacio
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
@@ -15,16 +16,15 @@ import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.Body
 import retrofit2.http.POST
 
-
 class AutentificacioActivity : AppCompatActivity() {
-
-    // URL base de tu servidor (siempre debe terminar en /)
-    private val BASE_URL =   "http://172.20.10.5:3000/"  //"http://192.168.1.148:3000/"   //"https://uxia2.ieti.site/"
+    private val TAG = "AutenticacioDebug"
+    private val BASE_URL =  "https://uxia2.ieti.site/" //"http://172.20.10.5:3000/"  //"http://192.168.1.148:3000/"
 
     // Variables de clase para los contenedores (Layouts)
     // Usamos lateinit porque las inicializaremos en el onCreate
     private lateinit var layoutRegistre: LinearLayout
     private lateinit var layoutValidacion: LinearLayout
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,12 +39,12 @@ class AutentificacioActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnRegistrar).setOnClickListener {
             // Capturamos lo que el usuario escribió en los campos de texto
             val nickname = findViewById<EditText>(R.id.etNickname).text.toString()
-            val telefon = findViewById<EditText>(R.id.etTelef).text.toString()
+            val telefon = findViewById<EditText>(R.id.etTelef).text.toString().toIntOrNull()
             val email = findViewById<EditText>(R.id.etEmail).text.toString()
 
             // Validación simple: no enviar datos vacíos
-            if (nickname.isNotEmpty() && telefon.isNotEmpty() && email.isNotEmpty()) {
-                registrarUsuari(nickname, telefon, email)
+            if (nickname.isNotEmpty() && email.isNotEmpty() && telefon != null) {
+                registrarUsuari(nickname, email, telefon)
 
             } else {
                 Toast.makeText(this, "Omple tots els camps", Toast.LENGTH_SHORT).show()
@@ -54,10 +54,11 @@ class AutentificacioActivity : AppCompatActivity() {
         // 3. EVENTO BOTÓN VALIDAR (Fase 2)
         findViewById<Button>(R.id.btnValidar).setOnClickListener {
             val codigo = findViewById<EditText>(R.id.etCodigo).text.toString()
+            val user = findViewById<EditText>(R.id.etNickname).text.toString()
 
             // Verificamos que el código tenga la longitud que pide el enunciado (6 dígitos)
             if (codigo.length == 6) {
-                validarCodigo(codigo)
+                validarCodigo(user, codigo)
 
             } else {
                 Toast.makeText(this, "El código ha de tenir 6 digits", Toast.LENGTH_SHORT).show()
@@ -68,15 +69,15 @@ class AutentificacioActivity : AppCompatActivity() {
     /**
      * FASE 1: Envía los datos al servidor para que este genere un SMS.
      */
-    private fun registrarUsuari(nickname: String, telefon: String, email: String) {
+    private fun registrarUsuari(nickname: String,  email: String, telefon: Int) {
 
-      /* // Configuración de Retrofit (El cliente que habla con la API)
+      // Configuración de Retrofit (El cliente que habla con la API)
         val retrofit = Retrofit.Builder()
             .baseUrl(BASE_URL)
             .addConverterFactory(GsonConverterFactory.create()) // Convierte JSON a objetos Kotlin
             .build()
 
-        val datos = RegistroRequest(nickname, telefon, email)
+        val datos = RegistroRequest(nickname, email, telefon)
         val service = retrofit.create(ApiService::class.java)
 
         // Enqueue realiza la llamada en segundo plano (para no congelar la pantalla)
@@ -95,38 +96,45 @@ class AutentificacioActivity : AppCompatActivity() {
                 // Si no hay internet o el servidor está apagado
                 Toast.makeText(this@AutentificacioActivity, "Error de conexió", Toast.LENGTH_SHORT).show()
             }
-        })*/
-        // SIMULACIÓN: Saltamos directamente a la validación
+        })
+        /*// pruebas
         Toast.makeText(this, "Simulant: SMS enviat a $telefon", Toast.LENGTH_SHORT).show()
 
         // Llamamos a la función que oculta el registro y muestra el campo del código
-        mostrarPantallaValidacion()
+        mostrarPantallaValidacion()*/
     }
 
     /**
      * FASE 2: Envía el código SMS para obtener la API KEY definitiva.
      */
-    private fun validarCodigo(codigo: String) {
-        /*val retrofit = Retrofit.Builder()
+    private fun validarCodigo(nickName: String, codigo: String) {
+        Log.d(TAG, "Validando código: $codigo")
+        Log.d(TAG, "Conectando a: $BASE_URL")
+        val retrofit = Retrofit.Builder()
             .baseUrl(BASE_URL)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
 
         val service = retrofit.create(ApiService::class.java)
 
-        service.validarCodi(ValidarRequest(codigo)).enqueue(object : Callback<AuthResponse> {
+        service.validarCodi(ValidarRequest( nickName,codigo)).enqueue(object : Callback<AuthResponse> {
             override fun onResponse(call: Call<AuthResponse>, response: Response<AuthResponse>) {
+                Log.d(TAG, "Respuesta validación recibida")
+                Log.d(TAG, "Código HTTP: ${response.code()}")
+                Log.d(TAG, "Body: ${response.body()}")
                 val body = response.body()
 
                 // Si el código es correcto, el servidor nos devuelve la API KEY
                 if (response.isSuccessful && body?.api_key != null) {
-
+                    Log.d(TAG, "Código correcto. API KEY recibida: ${body.api_key}")
                     guardarToken(body.api_key)
 
                     // FINALIZACIÓN: Saltamos a la app principal y cerramos el registro
                     startActivity(Intent(this@AutentificacioActivity, MainActivity::class.java))
                     finish()
                 } else {
+                    Log.e(TAG, "Código inválido o API KEY nula")
+
                     Toast.makeText(this@AutentificacioActivity, "Código invalit", Toast.LENGTH_SHORT).show()
                 }
             }
@@ -134,9 +142,9 @@ class AutentificacioActivity : AppCompatActivity() {
             override fun onFailure(call: Call<AuthResponse>, t: Throwable) {
                 Toast.makeText(this@AutentificacioActivity, "Error de red", Toast.LENGTH_SHORT).show()
             }
-        })*/
+        })
 
-        // SIMULACIÓN: Inventamos que el código correcto es 123456
+        /*// Pruebas
         if (codigo == "123456") {
 
             // 1. Guardamos una API KEY falsa en el SessionManager
@@ -152,9 +160,10 @@ class AutentificacioActivity : AppCompatActivity() {
         } else {
             // Si escriben otra cosa, fallará
             Toast.makeText(this, "Codi incorrecte (prova amb 123456)", Toast.LENGTH_SHORT).show()
-        }
+        }*/
 
     }
+
 
     //guardamos Token
     private fun guardarToken(token: String) {
@@ -176,12 +185,12 @@ class AutentificacioActivity : AppCompatActivity() {
         @POST("api/usuaris/registrar")
         fun registreUsuari(@Body datos: RegistroRequest): Call<AuthResponse>
 
-        @POST("api/usuari/validar")
+        @POST("api/usuaris/validar")
         fun validarCodi(@Body datos: ValidarRequest): Call<AuthResponse>
     }
 
-    // Clases que representan el formato JSON de tu servidor
-    data class RegistroRequest(val nickname: String, val telefon: String, val email: String)
-    data class ValidarRequest(val codi: String)
-    data class AuthResponse(val status: String, val api_key: String?, val message: String?)
+    // Clases que representan el formato JSON del servidor
+    data class RegistroRequest(val nickname: String,  val email: String, val telefon: Int)
+    data class ValidarRequest(val nickname: String, val codi: String)
+    data class AuthResponse(val status: String, val message: String?, val api_key: String?)
 }

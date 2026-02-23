@@ -19,8 +19,7 @@
 
     <style name="Theme.Uixia.Splash" parent="Theme.SplashScreen">
         <!-- Fondo de la pantalla de inicio -->
-        <item name="windowSplashScreenBackground">@color/colorFondo</item>
-
+        <item name="windowSplashScreenBackground">@color/colorFondoLogo</item>
         <!-- Logo centrado-->
         <item name="windowSplashScreenAnimatedIcon">@drawable/logo_uxia</item>
 

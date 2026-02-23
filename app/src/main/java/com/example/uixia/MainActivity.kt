@@ -22,7 +22,6 @@ class MainActivity : AppCompatActivity() {
 
 
 
-
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         // aqui iniciamos la imagen del logo
@@ -30,6 +29,7 @@ class MainActivity : AppCompatActivity() {
 
         splashScreen.setKeepOnScreenCondition {
             System.currentTimeMillis() < splashStartTime + splashDuration
+
         }
         super.onCreate(savedInstanceState)
         session = SessionManager(this)
