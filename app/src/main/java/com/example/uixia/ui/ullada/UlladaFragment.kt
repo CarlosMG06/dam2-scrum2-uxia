@@ -50,7 +50,7 @@ class UlladaFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
     private var bleDialog: BLEconnDialog? = null
     private var tts: TextToSpeech? = null
 
-    private val BASE_URL = "https://uxia2.ieti.site/"  //"http://192.168.1.148:3000/" //recordar sustituir la ip real del server
+    private val BASE_URL = "http://172.20.10.5:3000/"  // "https://uxia2.ieti.site/"  //"http://192.168.1.148:3000/" //recordar sustituir la ip real del server
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
     ): View {

@@ -6,6 +6,7 @@ import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothGatt
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -17,6 +18,8 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.uixia.autentificacio.AutentificacioActivity
+import com.example.uixia.autentificacio.SessionManager
 import com.example.uixia.ble.BLEConnector
 import com.example.uixia.databinding.FragmentAjustosBinding
 import com.example.uixia.ui.ajustos.adapters.BluetoothAdapterRecycler
@@ -50,6 +53,14 @@ class AjustosFragment : Fragment(){
         checkPermissionsAndLoad()
 
         return binding.root
+    }
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        // Buscamos el botón usando binding (más limpio que findViewById)
+        binding.btnCerrarSesion.setOnClickListener {
+            cerrarSesion()
+        }
     }
 
     private fun setupRecyclerView() {
@@ -145,6 +156,25 @@ class AjustosFragment : Fragment(){
 
     private fun showToast(message: String) {
         if (isAdded) Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+    }
+    private fun cerrarSesion() {
+        // 1. Borrar la API KEY usando tu SessionManager
+        val session = SessionManager(requireContext())
+        session.clearSession()
+
+        // 2. Feedback al usuario
+        showToast("Sessió tancada correctament")
+
+        // 3. Redirigir al formulario de Registro/Login
+        val intent = Intent(requireContext(), AutentificacioActivity::class.java)
+
+        // Limpiamos el historial para que no pueda volver atrás con el botón del móvil
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+
+        startActivity(intent)
+
+        // Cerramos la Activity actual (MainActivity)
+        requireActivity().finish()
     }
 
     override fun onDestroyView() {

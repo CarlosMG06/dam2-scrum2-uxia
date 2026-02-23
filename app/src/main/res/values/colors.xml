@@ -12,7 +12,7 @@
 
     <!-- Textos -->
     <color name="colorTexto">#34393D</color> <!-- texto principal oscuro -->
-    <color name="colorTextoSecundario">#3C3C4399</color> <!-- texto secundario translúcido -->
+    <color name="colorTextoSecundario">#3C878A94</color> <!-- texto secundario translúcido -->
 
     <!-- Botones -->
     <color name="colorBoton">#A2D4CA</color> <!-- verde agua para activo -->

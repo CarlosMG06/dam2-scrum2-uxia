@@ -47,6 +47,11 @@ xmlns:tools="http://schemas.android.com/tools">
         </intent-filter>
     </activity>
 
+    <activity
+        android:name=".autentificacio.AutentificacioActivity"
+        android:exported="false"
+        android:windowSoftInputMode="adjustResize" />
+
 </application>
 
 </manifest>

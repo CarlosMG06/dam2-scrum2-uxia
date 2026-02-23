@@ -32,5 +32,17 @@
         app:layout_constraintEnd_toEndOf="parent"
         android:background="@color/colorFondo"/>
 
+    <Button
+        android:id="@+id/btnCerrarSesion"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="36dp"
+        android:layout_marginBottom="72dp"
+        android:backgroundTint="@color/colorBoton"
+        android:text="Tancar Sessió"
+        android:textColor="@color/colorTexto"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

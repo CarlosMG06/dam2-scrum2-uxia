@@ -68,7 +68,7 @@
             android:id="@+id/button_ajustos"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Settings"
+            android:text="Ajustos"
             android:layout_marginTop="8dp"
             android:backgroundTint="@color/colorBoton"
             android:textColor="@color/colorTexto"/>
