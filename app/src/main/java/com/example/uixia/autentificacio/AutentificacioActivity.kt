@@ -35,7 +35,7 @@ class AutentificacioActivity : AppCompatActivity() {
         layoutRegistre = findViewById(R.id.layoutRegistre)
         layoutValidacion = findViewById(R.id.layoutValidacio)
 
-        // 2. EVENTO BOTÓN REGISTRAR (Fase 1)
+        // REGISTRAR
         findViewById<Button>(R.id.btnRegistrar).setOnClickListener {
             // Capturamos lo que el usuario escribió en los campos de texto
             val nickname = findViewById<EditText>(R.id.etNickname).text.toString()
@@ -51,7 +51,7 @@ class AutentificacioActivity : AppCompatActivity() {
             }
         }
 
-        // 3. EVENTO BOTÓN VALIDAR (Fase 2)
+        //  VALIDAR
         findViewById<Button>(R.id.btnValidar).setOnClickListener {
             val codigo = findViewById<EditText>(R.id.etCodigo).text.toString()
             val user = findViewById<EditText>(R.id.etNickname).text.toString()
@@ -107,7 +107,7 @@ class AutentificacioActivity : AppCompatActivity() {
     /**
      * FASE 2: Envía el código SMS para obtener la API KEY definitiva.
      */
-    private fun validarCodigo(nickName: String, codigo: String) {
+   /* private fun validarCodigo(nickName: String, codigo: String) {
         Log.d(TAG, "Validando código: $codigo")
         Log.d(TAG, "Conectando a: $BASE_URL")
         val retrofit = Retrofit.Builder()
@@ -144,8 +144,8 @@ class AutentificacioActivity : AppCompatActivity() {
             }
         })
 
-        /*// Pruebas
-        if (codigo == "123456") {
+        // Pruebas
+        /*if (codigo == "123456") {
 
             // 1. Guardamos una API KEY falsa en el SessionManager
             val session = SessionManager(this)
@@ -162,6 +162,54 @@ class AutentificacioActivity : AppCompatActivity() {
             Toast.makeText(this, "Codi incorrecte (prova amb 123456)", Toast.LENGTH_SHORT).show()
         }*/
 
+    }*/
+    private fun validarCodigo(nickName: String, codigo: String) {
+        Log.d(TAG, "Conectando a: $BASE_URL")
+        val retrofit = Retrofit.Builder()
+            .baseUrl(BASE_URL)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+
+        val service = retrofit.create(ApiService::class.java)
+
+        service.validarCodi(ValidarRequest(nickName, codigo)).enqueue(object : Callback<AuthResponse> {
+            override fun onResponse(call: Call<AuthResponse>, response: Response<AuthResponse>) {
+                Log.d(TAG, "Respuesta validación recibida")
+                Log.d(TAG, "Código HTTP: ${response.code()}")
+                Log.d(TAG, "Body: ${response.body()}")
+                val body = response.body()
+
+                when {
+                    response.code() == 401 -> {
+                        // API KEY inválida, aunque esto no suele pasar aquí todavía
+                        Toast.makeText(this@AutentificacioActivity, "Sessió invàlida", Toast.LENGTH_SHORT).show()
+                        mostrarPantallaRegistre() // Volver al registro
+                    }
+                    response.isSuccessful && body?.api_key != null -> {
+                        // Código correcto, guardamos API KEY
+                        Log.d(TAG, "Codi correcto. API KEY recibuda: ${body.api_key}")
+                        guardarToken(body.api_key)
+
+                        Toast.makeText(this@AutentificacioActivity, "Codi correcte! Benvingut.", Toast.LENGTH_SHORT).show()
+                        startActivity(Intent(this@AutentificacioActivity, MainActivity::class.java))
+                        finish()
+                    }
+
+                    else -> {
+                        // Código inválido o API KEY nula → volvemos al registro
+                        Log.e(TAG, "Codi inválit o API KEY nula")
+                        Toast.makeText(this@AutentificacioActivity, "Código incorrecto. Torna a intentar.", Toast.LENGTH_LONG).show()
+                        mostrarPantallaRegistre()
+                    }
+                }
+            }
+
+            override fun onFailure(call: Call<AuthResponse>, t: Throwable) {
+                // Error de conexión → también podemos permitir volver a registro
+                Toast.makeText(this@AutentificacioActivity, "Error de red. Torna a intentar.", Toast.LENGTH_SHORT).show()
+                mostrarPantallaRegistre()
+            }
+        })
     }
 
 
@@ -177,6 +225,10 @@ class AutentificacioActivity : AppCompatActivity() {
     private fun mostrarPantallaValidacion() {
         layoutRegistre.visibility = View.GONE   // Desaparece el formulario
         layoutValidacion.visibility = View.VISIBLE // Aparece el campo del código
+    }
+    private fun mostrarPantallaRegistre() {
+        layoutValidacion.visibility = View.GONE
+        layoutRegistre.visibility = View.VISIBLE
     }
 
     // --- API DEFINICIÓN  ---

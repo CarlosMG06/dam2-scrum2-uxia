@@ -39,7 +39,7 @@
         android:layout_marginEnd="36dp"
         android:layout_marginBottom="72dp"
         android:backgroundTint="@color/colorBoton"
-        android:text="Tancar Sessió"
+        android:text="Tancar"
         android:textColor="@color/colorTexto"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />

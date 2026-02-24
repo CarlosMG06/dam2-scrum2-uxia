@@ -92,7 +92,7 @@ class AjustosFragment : Fragment(){
         if (requestCode == REQUEST_CODE_BLUETOOTH && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             updatePairedDevices()
         } else {
-            showToast("Permiso necesario para usar Bluetooth")
+            showToast("Permìs necessari")
         }
     }
 

@@ -37,8 +37,8 @@
         app:layout_constraintBottom_toTopOf="@+id/button_layout"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="16dp"
-        android:layout_marginBottom="16dp"/>
+        android:layout_marginTop="0dp"
+        android:scaleType="centerCrop"/>
 
     <LinearLayout
         android:id="@+id/button_layout"
@@ -63,7 +63,6 @@
             android:textColor="@color/colorTexto"/>
 
 
-
         <Button
             android:id="@+id/button_ajustos"
             android:layout_width="match_parent"
@@ -72,15 +71,8 @@
             android:layout_marginTop="8dp"
             android:backgroundTint="@color/colorBoton"
             android:textColor="@color/colorTexto"/>
-        <Button
-            android:id="@+id/buttonTestServer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Probar servidor"
-            android:layout_marginTop="16dp"
-            android:layout_gravity="center"
-            android:backgroundTint="@color/colorBoton"
-            android:textColor="@color/colorTexto"/>/>
+
+
     </LinearLayout>
 
 

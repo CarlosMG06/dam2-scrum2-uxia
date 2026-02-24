@@ -60,7 +60,7 @@ class UlladaFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
         loadPersistedImage()
 
         // 2. Inicializar TTS català
-        //initTTSCatalan()
+        initTTSCatalan()
 
         // Botón a Ajustos
         binding.buttonAjustos.setOnClickListener {
@@ -73,9 +73,19 @@ class UlladaFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
             startConnection()
             //Toast.makeText(requireContext(), "Esperando foto del ESP32...", Toast.LENGTH_SHORT).show()
         }
-        binding.buttonTestServer.setOnClickListener {
+        /*binding.buttonTestServer.setOnClickListener {
             testServerConnection()
-        }
+
+             <Button
+            android:id="@+id/buttonTestServer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Provar conexió"
+            android:layout_marginTop="16dp"
+            android:layout_gravity="center"
+            android:backgroundTint="@color/colorBoton"
+            android:textColor="@color/colorTexto"/>
+        }*/
 
 
         return binding.root
@@ -186,7 +196,7 @@ class UlladaFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
 
 
     // --- FUNCION TTS CATALA ---
-   /* private fun initTTSCatalan() {
+    private fun initTTSCatalan() {
         tts = TextToSpeech(requireContext()) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 val result = tts?.setLanguage(Locale("ca", "ES"))
@@ -196,7 +206,7 @@ class UlladaFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
                         promptInstallCatalanTTS()
                     }
                     TextToSpeech.LANG_NOT_SUPPORTED -> {
-                        showToast("")
+                        //showToast("")
                     }
                     else -> {
                         // TTS català llest
@@ -209,11 +219,11 @@ class UlladaFragment : Fragment(), BLEconnDialog.BLEConnectionCallback {
     }
 
     private fun promptInstallCatalanTTS() {
-        showToast("Cal instal·lar la veu en català per al TTS")
+        //showToast("Cal instal·lar la veu en català per al TTS")
         val installIntent = Intent()
         installIntent.action = TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA
         startActivity(installIntent)
-    }*/
+    }
 
     private fun speakDescriptionAndTags(description: String, tags: List<String>) {
         if (tts == null) return

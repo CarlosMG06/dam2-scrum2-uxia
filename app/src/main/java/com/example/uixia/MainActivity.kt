@@ -40,7 +40,6 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         val navView: BottomNavigationView = binding.navView

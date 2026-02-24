@@ -18,26 +18,27 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Registrat: "
+            android:text="Registra't"
             android:textSize="24sp"
             android:textStyle="bold"
-            android:textColor="@color/colorTexto"/>
+            android:textColor="@color/colorTitle"/>
 
         <EditText
             android:id="@+id/etNickname"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="Nickname"
-            android:textColor="@color/colorTexto"
-            android:textColorHint="@color/colorTextoSecundario" />
+            android:textColor="@color/black"
+            android:textColorHint="@color/colorTextoSecundario"
+            android:inputType="textCapWords"/>
 
         <EditText
             android:id="@+id/etTelef"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Teléfono"
+            android:hint="Telèfon"
             android:inputType="phone"
-            android:textColor="@color/colorTexto"
+            android:textColor="@color/black"
             android:textColorHint="@color/colorTextoSecundario"/>
 
         <EditText
@@ -46,7 +47,7 @@
             android:layout_height="wrap_content"
             android:hint="Email"
             android:inputType="textEmailAddress"
-            android:textColor="@color/colorTexto"
+            android:textColor="@color/black"
             android:textColorHint="@color/colorTextoSecundario"/>
 
         <Button android:id="@+id/btnRegistrar"
@@ -71,7 +72,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Introdueix codi 6 digits"
-            android:textSize="20sp"/>
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="@color/colorTitle"/>
 
         <TextView
             android:layout_width="wrap_content"
@@ -86,7 +89,7 @@
             android:maxLength="6"
             android:inputType="number"
             android:gravity="center"
-            android:textColor="@color/colorTexto"
+            android:textColor="@color/black"
             android:textColorHint="@color/colorTextoSecundario"/>
 
         <Button
@@ -96,6 +99,16 @@
             android:text="Validar"
             android:backgroundTint="@color/colorBoton"
             android:textColor="@color/colorTexto"/>
+
+        <!--
+        <Button
+            android:id="@+id/btnVolverRegistro"
+            android:layout_width="200dp"
+            android:layout_height="wrap_content"
+            android:text="Tornar al registre"
+            android:layout_marginTop="16dp"
+            android:backgroundTint="@color/colorBoton"
+            android:textColor="@color/colorTexto"/>-->
     </LinearLayout>
 
 </LinearLayout>
