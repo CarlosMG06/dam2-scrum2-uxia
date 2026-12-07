@@ -1,0 +1,114 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:gravity="center"
+    android:background="@color/colorFondo" >
+
+    <LinearLayout
+        android:id="@+id/layoutRegistre"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:gravity="center"
+        android:visibility="visible">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Registra't"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:textColor="@color/colorTitle"/>
+
+        <EditText
+            android:id="@+id/etNickname"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Nickname"
+            android:textColor="@color/black"
+            android:textColorHint="@color/colorTextoSecundario"
+            android:inputType="textCapWords"/>
+
+        <EditText
+            android:id="@+id/etTelef"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Telèfon"
+            android:inputType="phone"
+            android:textColor="@color/black"
+            android:textColorHint="@color/colorTextoSecundario"/>
+
+        <EditText
+            android:id="@+id/etEmail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Email"
+            android:inputType="textEmailAddress"
+            android:textColor="@color/black"
+            android:textColorHint="@color/colorTextoSecundario"/>
+
+        <Button android:id="@+id/btnRegistrar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:backgroundTint="@color/colorBoton"
+            android:textColor="@color/colorTexto"
+            android:text="Enviar"/>
+    </LinearLayout>
+
+
+    <LinearLayout
+        android:id="@+id/layoutValidacio"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:gravity="center"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Introdueix codi 6 digits"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="@color/colorTitle"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=""/>
+
+        <EditText
+            android:id="@+id/etCodigo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Codi"
+            android:maxLength="6"
+            android:inputType="number"
+            android:gravity="center"
+            android:textColor="@color/black"
+            android:textColorHint="@color/colorTextoSecundario"/>
+
+        <Button
+            android:id="@+id/btnValidar"
+            android:layout_width="200dp"
+            android:layout_height="wrap_content"
+            android:text="Validar"
+            android:backgroundTint="@color/colorBoton"
+            android:textColor="@color/colorTexto"/>
+
+        <!--
+        <Button
+            android:id="@+id/btnVolverRegistro"
+            android:layout_width="200dp"
+            android:layout_height="wrap_content"
+            android:text="Tornar al registre"
+            android:layout_marginTop="16dp"
+            android:backgroundTint="@color/colorBoton"
+            android:textColor="@color/colorTexto"/>-->
+    </LinearLayout>
+
+</LinearLayout>

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp"
+    tools:context=".ui.ullada.UlladaFragment"
+    android:background="@color/colorFondo">
+
+    <!-- Texto arriba centrado -->
+    <TextView
+        android:id="@+id/text_ullada"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text=""
+        android:textAlignment="center"
+        android:textSize="20sp"
+        android:textColor="@color/black"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="16dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"/>
+
+    <!-- Imagen centrada en el medio -->
+    <ImageView
+        android:id="@+id/image_receptor"
+        android:layout_width="200dp"
+        android:layout_height="200dp"
+        android:contentDescription="Receptor"
+        android:src="@drawable/ic_launcher_foreground"
+        android:background="@color/colorMarcoImagen"
+        app:layout_constraintTop_toBottomOf="@id/text_ullada"
+        app:layout_constraintBottom_toTopOf="@+id/button_layout"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="0dp"
+        android:scaleType="centerCrop"/>
+
+    <LinearLayout
+        android:id="@+id/button_layout"
+        android:layout_width="200dp"
+        android:layout_height="200dp"
+        android:orientation="vertical"
+        android:gravity="center"
+        app:layout_constraintTop_toBottomOf="@id/image_receptor"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp">
+
+
+
+        <Button
+            android:id="@+id/button_receptor"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Receptor"
+            android:backgroundTint="@color/button_receptor_color"
+            android:textColor="@color/colorTexto"/>
+
+
+        <Button
+            android:id="@+id/button_ajustos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ajustos"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="@color/colorBoton"
+            android:textColor="@color/colorTexto"/>
+
+
+    </LinearLayout>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>
